@@ -1,0 +1,63 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="MineGo.Views.CrashWindow"
+        Title="游戏崩溃了"
+        Width="620" Height="480"
+        MinWidth="520" MinHeight="380"
+        Icon="avares://MineGo/Assets/icon.png"
+        WindowStartupLocation="CenterOwner">
+
+  <Grid RowDefinitions="Auto,*,Auto" Margin="18">
+
+    <!-- 头部：红图标 + 标题 -->
+    <Border Grid.Row="0" Classes="card" Padding="16,14" BorderBrush="#4A2F33">
+      <Grid ColumnDefinitions="Auto,*">
+        <Border Width="40" Height="40" CornerRadius="11" Background="#3A2429"
+                BorderBrush="#5C363C" BorderThickness="1" VerticalAlignment="Top">
+          <TextBlock Text="!" FontSize="21" FontWeight="Bold" Foreground="#E06C75"
+                     HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Border>
+        <StackPanel Grid.Column="1" Margin="13,0,0,0" Spacing="4">
+          <TextBlock Name="HeadlineText" Text="游戏异常退出" FontSize="16" FontWeight="Bold"
+                     Foreground="{StaticResource TextBrush}" />
+          <TextBlock Name="SubText" Classes="muted" TextWrapping="Wrap" Text="退出码 1" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- 诊断 + 摘要 -->
+    <Border Grid.Row="1" Classes="inset" Margin="0,12,0,0">
+      <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="10">
+        <StackPanel Grid.Row="0" Spacing="4">
+          <TextBlock Classes="label" Text="诊断建议" />
+          <TextBlock Name="DiagnosisText" FontSize="12.5" TextWrapping="Wrap" LineHeight="19"
+                     Foreground="#DCE2E9" />
+        </StackPanel>
+
+        <TextBlock Grid.Row="1" Classes="label" Text="错误摘要" />
+
+        <Border Grid.Row="2" Background="#12141A" BorderBrush="#262C34" BorderThickness="1"
+                CornerRadius="8" Padding="10" ClipToBounds="True">
+          <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
+            <TextBlock Name="ErrorText" FontFamily="Cascadia Mono, Consolas, DejaVu Sans Mono, monospace"
+                       FontSize="11.5" Foreground="#C8CDD4" TextWrapping="NoWrap" Text="" />
+          </ScrollViewer>
+        </Border>
+
+        <TextBlock Grid.Row="3" Name="PathText" Classes="sub" TextWrapping="Wrap" Text="" />
+      </Grid>
+    </Border>
+
+    <!-- 按钮 -->
+    <Grid Grid.Row="2" ColumnDefinitions="*,Auto,10,Auto,Auto" Margin="0,12,0,0">
+      <TextBlock Name="HintText" Classes="sub" VerticalAlignment="Center" TextWrapping="Wrap"
+                 Text="日志已保存到桌面，可以直接发给别人看。" />
+      <Button Grid.Column="1" Name="OpenLogButton" Classes="primary" Content="打开日志文件"
+              Padding="16,8" Click="OnOpenLog" />
+      <Button Grid.Column="3" Classes="ghost" Content="打开游戏目录" Padding="14,8"
+              Click="OnOpenGameDir" />
+      <Button Grid.Column="4" Classes="ghost" Content="关闭" Padding="16,8" Margin="10,0,0,0"
+              Click="OnClose" />
+    </Grid>
+  </Grid>
+</Window>

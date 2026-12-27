@@ -1,0 +1,673 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="MineGo.Views.MainWindow"
+        Title="MineGo Launcher"
+        Width="1160" Height="840"
+        MinWidth="1040" MinHeight="720"
+        Icon="avares://MineGo/Assets/icon.png"
+        WindowStartupLocation="CenterScreen">
+
+  <Grid RowDefinitions="Auto,*,Auto">
+
+    <!-- ============================================================ 顶栏 -->
+    <Border Grid.Row="0" Background="{StaticResource TopBarBg}" BorderBrush="#262B33"
+            BorderThickness="0,0,0,1" Padding="20,13">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <Border Grid.Column="0" CornerRadius="10" ClipToBounds="True" VerticalAlignment="Center"
+                BoxShadow="0 3 10 0 #55000000">
+          <Image Source="avares://MineGo/Assets/icon.png" Width="40" Height="40" />
+        </Border>
+        <StackPanel Grid.Column="1" Margin="13,0,0,0" VerticalAlignment="Center" Spacing="3">
+          <StackPanel Orientation="Horizontal" Spacing="9">
+            <TextBlock Classes="h1" Text="MineGo Launcher" />
+            <Border Classes="badge" Padding="7,3" Background="#222831" BorderBrush="#333B45"
+                    BorderThickness="1" VerticalAlignment="Center" Margin="0,2,0,0">
+              <TextBlock Text="MLC" FontSize="10.5" Foreground="#7C8590" FontWeight="SemiBold" />
+            </Border>
+          </StackPanel>
+          <TextBlock Classes="muted" FontSize="11.5"
+                     Text="Minecraft Java 版  ·  离线模式  ·  原版 / Fabric / Forge" />
+        </StackPanel>
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <Border Classes="badge" Padding="10,5" Background="#232A31" BorderBrush="#333B45"
+                  BorderThickness="1">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Ellipse Name="JavaDot" Width="7" Height="7" Fill="#E0A458" VerticalAlignment="Center" />
+              <TextBlock Name="JavaStatusText" Text="Java：检测中…" FontSize="11.5"
+                         Foreground="#C2C9D2" VerticalAlignment="Center" />
+            </StackPanel>
+          </Border>
+          <Border Classes="badge" Padding="10,5" Background="#1F242B" BorderBrush="#2C333C"
+                  BorderThickness="1">
+            <TextBlock Text="v1.0.0" FontSize="11.5" Foreground="#8F97A3" VerticalAlignment="Center" />
+          </Border>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- ============================================================ 分页 -->
+    <TabControl Grid.Row="1" Name="Tabs" Margin="13,6,13,0" Padding="0" Background="Transparent"
+                SelectionChanged="OnTabChanged">
+
+      <!-- ==================================================== 页1 启动 -->
+      <TabItem Header="启动">
+        <Grid RowDefinitions="*,Auto" Margin="0,8,0,0">
+
+          <Grid ColumnDefinitions="1.12*,*">
+
+            <!-- 左：版本列表 -->
+            <Border Grid.Column="0" Classes="card" Padding="15">
+              <Grid RowDefinitions="Auto,Auto,*,Auto">
+                <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+                  <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <TextBlock Classes="section" Text="选择要启动的版本" />
+                    <Border Classes="badge" Background="#2A3039">
+                      <TextBlock Name="LaunchCountBadge" Text="0 个" Classes="badge" />
+                    </Border>
+                  </StackPanel>
+                  <Button Grid.Column="1" Classes="ghost" Content="↻ 刷新" Padding="10,5"
+                          Click="OnRefreshClick" />
+                </Grid>
+
+                <TextBox Grid.Row="1" Name="SearchBox" Margin="0,10,0,0" MinHeight="30"
+                         Watermark="搜索版本，如 1.20 / fabric / forge" TextChanged="OnSearchChanged" />
+
+                <Grid Grid.Row="2" Margin="0,10,0,0">
+                  <ListBox Name="LaunchVersionList" SelectionChanged="OnLaunchVersionSelected"
+                           DoubleTapped="OnLaunchVersionDoubleTapped">
+                    <ListBox.ItemTemplate>
+                      <DataTemplate>
+                        <Grid ColumnDefinitions="*,Auto">
+                          <StackPanel Spacing="2">
+                            <TextBlock Text="{Binding Id}" FontSize="13" FontWeight="SemiBold"
+                                       TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding Detail}" Classes="sub"
+                                       TextTrimming="CharacterEllipsis" />
+                          </StackPanel>
+                          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6"
+                                      VerticalAlignment="Center">
+                            <Border Classes="badge" IsVisible="{Binding HasMods}">
+                              <TextBlock Text="{Binding ModBadge}" Classes="badge" />
+                            </Border>
+                            <Border Classes="badge">
+                              <TextBlock Text="{Binding Loader}" Classes="badge" />
+                            </Border>
+                          </StackPanel>
+                        </Grid>
+                      </DataTemplate>
+                    </ListBox.ItemTemplate>
+                  </ListBox>
+                  <Border Name="LaunchEmptyState" Classes="empty" IsVisible="False" VerticalAlignment="Top">
+                    <StackPanel Spacing="9" HorizontalAlignment="Center">
+                      <Border Width="46" Height="46" CornerRadius="12" Background="#232A31"
+                              BorderBrush="#333B45" BorderThickness="1" HorizontalAlignment="Center">
+                        <TextBlock Text="▼" FontSize="17" Foreground="#5C6672"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                      </Border>
+                      <TextBlock Name="LaunchEmptyTitle" FontSize="13" FontWeight="SemiBold"
+                                 Foreground="{StaticResource TextBrush}" Text="还没有可启动的版本"
+                                 HorizontalAlignment="Center" />
+                      <TextBlock Name="LaunchEmptyHint" Classes="muted" TextWrapping="Wrap" MaxWidth="300"
+                                 TextAlignment="Center"
+                                 Text="到「版本」页安装一个原版、Fabric 或 Forge 版本，装好后会出现在这里。" />
+                    </StackPanel>
+                  </Border>
+                </Grid>
+
+                <Grid Grid.Row="3" ColumnDefinitions="*,Auto" Margin="0,10,0,0">
+                  <TextBlock Name="LaunchHint" Classes="muted" VerticalAlignment="Center"
+                             TextTrimming="CharacterEllipsis" Text="" />
+                  <Button Grid.Column="1" Classes="link" Content="管理版本 ›" Click="OnGoVersions" />
+                </Grid>
+              </Grid>
+            </Border>
+
+            <!-- 右：启动 + 概览 -->
+            <Grid Grid.Column="1" RowDefinitions="Auto,*" Margin="12,0,0,0">
+
+              <Border Grid.Row="0" Classes="card" Padding="15">
+                <StackPanel Spacing="11">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Classes="section" Text="出发" VerticalAlignment="Center" />
+                    <Button Grid.Column="1" Classes="link" Content="修改设置 ›" Click="OnGoSettings" />
+                  </Grid>
+
+                  <Button Name="LaunchButton" Classes="launch" Content="▶    启动游戏"
+                          Click="OnLaunchClick" />
+
+                  <ProgressBar Name="Bar" Minimum="0" Maximum="1" Value="0" />
+
+                  <Grid ColumnDefinitions="Auto,*">
+                    <Ellipse Width="6" Height="6" Fill="#4CC38A" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Name="StageText" Classes="muted" Margin="7,0,0,0"
+                               Text="就绪" TextTrimming="CharacterEllipsis" />
+                  </Grid>
+
+                  <Border Height="1" Background="#272C34" Margin="0,2" />
+
+                  <TextBlock Classes="sub" TextWrapping="Wrap"
+                             Text="启动前会自动校验版本文件，缺失的可以一键补齐；游戏输出会实时打到「设置 → 运行日志」。" />
+                </StackPanel>
+              </Border>
+
+              <Border Grid.Row="1" Classes="card" Padding="15" Margin="0,12,0,0">
+                <Grid RowDefinitions="Auto,*">
+                  <TextBlock Grid.Row="0" Classes="section" Text="启动概览" />
+                  <Border Grid.Row="1" Classes="inset" Margin="0,11,0,0">
+                    <Grid ColumnDefinitions="78,*" RowDefinitions="*,*,*,*,*,*"
+                          RowSpacing="9" VerticalAlignment="Stretch">
+                      <TextBlock Grid.Row="0" Grid.Column="0" Classes="label" Text="版本" />
+                      <TextBlock Grid.Row="0" Grid.Column="1" Name="SumVersion" FontSize="12.5"
+                                 TextTrimming="CharacterEllipsis" Text="未选择" />
+                      <TextBlock Grid.Row="1" Grid.Column="0" Classes="label" Text="玩家名" />
+                      <TextBlock Grid.Row="1" Grid.Column="1" Name="SumPlayer" FontSize="12.5" Text="Steve" />
+                      <TextBlock Grid.Row="2" Grid.Column="0" Classes="label" Text="Java" />
+                      <TextBlock Grid.Row="2" Grid.Column="1" Name="SumJava" FontSize="12.5"
+                                 TextTrimming="CharacterEllipsis" Text="未检测" />
+                      <TextBlock Grid.Row="3" Grid.Column="0" Classes="label" Text="内存 / 分辨率" />
+                      <TextBlock Grid.Row="3" Grid.Column="1" Name="SumMemory" FontSize="12.5" Text="4096 MB" />
+                      <TextBlock Grid.Row="4" Grid.Column="0" Classes="label" Text="游戏目录" />
+                      <TextBlock Grid.Row="4" Grid.Column="1" Name="SumDir" FontSize="12.5"
+                                 TextTrimming="CharacterEllipsis" Text="—" />
+                      <TextBlock Grid.Row="5" Grid.Column="0" Classes="label" Text="文件状态" />
+                      <TextBlock Grid.Row="5" Grid.Column="1" Name="SumHealth" FontSize="12.5"
+                                 TextTrimming="CharacterEllipsis" Text="未检查" />
+                    </Grid>
+                  </Border>
+                </Grid>
+              </Border>
+            </Grid>
+          </Grid>
+
+          <!-- 快捷操作条 -->
+          <Border Grid.Row="1" Classes="card" Padding="12,10" Margin="0,12,0,0">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Classes="ghost" Content="打开游戏目录" Padding="12,6" Click="OnOpenVersionDirClick" />
+                <Button Classes="ghost" Content="打开 mods" Padding="12,6" Click="OnOpenModsClick" />
+                <Button Classes="ghost" Content="复制启动命令" Padding="12,6" Click="OnCopyCommandClick" />
+                <Button Classes="ghost" Content="存档目录" Padding="12,6" Click="OnOpenSavesDir" />
+              </StackPanel>
+              <TextBlock Grid.Column="1" Classes="sub" VerticalAlignment="Center"
+                         HorizontalAlignment="Center" TextTrimming="CharacterEllipsis"
+                         Text="启动前会自动校验文件，缺失的可一键补齐" />
+              <Button Grid.Column="2" Classes="link" Content="查看运行日志 ›" Click="OnGoLogs" />
+            </Grid>
+          </Border>
+        </Grid>
+      </TabItem>
+
+      <!-- ==================================================== 页2 版本 -->
+      <TabItem Header="版本">
+        <Grid RowDefinitions="Auto,*" Margin="0,8,0,0">
+
+          <!-- 安装条（整行） -->
+          <Border Grid.Row="0" Classes="card" Padding="16,13">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="4">
+                <StackPanel Orientation="Horizontal" Spacing="9">
+                  <TextBlock Classes="section" Text="安装新版本" VerticalAlignment="Center" />
+                  <Border Classes="badge" Background="#2A3039">
+                    <TextBlock Text="900+ 原版 · Fabric · Forge" Classes="badge" />
+                  </Border>
+                </StackPanel>
+                <TextBlock Name="InstallSummary" Classes="muted" TextWrapping="Wrap"
+                           Text="选择版本与加载器后开始下载，支持断点续传与镜像加速。" />
+              </StackPanel>
+              <Button Grid.Column="1" Classes="primary" Content="＋  安装新版本"
+                      VerticalAlignment="Center" Padding="18,10" Click="OnInstallClick" />
+            </Grid>
+          </Border>
+
+          <Grid Grid.Row="1" ColumnDefinitions="1.1*,*" Margin="0,12,0,0">
+
+            <!-- 已装列表 -->
+            <Border Grid.Column="0" Classes="card" Padding="15">
+              <Grid RowDefinitions="Auto,Auto,Auto,*,Auto">
+                <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+                  <TextBlock Classes="section" Text="已安装的版本" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" Name="VersionCountText" Classes="muted"
+                             VerticalAlignment="Center" Text="0 个" />
+                </Grid>
+
+                <TextBox Grid.Row="1" Name="VersionSearchBox" Margin="0,10,0,0" MinHeight="30"
+                         Watermark="搜索版本，如 1.20 / fabric / forge" TextChanged="OnVersionSearchChanged" />
+
+                <Grid Grid.Row="2" Name="VersionHeaderRow" Margin="10,10,10,0"
+                      ColumnDefinitions="*,Auto" IsVisible="False">
+                  <TextBlock Classes="label" Text="版本 / 基础版本" />
+                  <TextBlock Grid.Column="1" Classes="label" Text="要求 / 加载器" />
+                </Grid>
+
+                <Grid Grid.Row="3" Margin="0,10,0,0">
+                  <ListBox Name="VersionListBox" SelectionChanged="OnVersionSelected"
+                           DoubleTapped="OnVersionDoubleTapped">
+                    <ListBox.ItemTemplate>
+                      <DataTemplate>
+                        <Grid ColumnDefinitions="*,Auto">
+                          <StackPanel Spacing="2">
+                            <TextBlock Text="{Binding Id}" FontSize="13" FontWeight="SemiBold"
+                                       TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding Detail}" Classes="sub" TextTrimming="CharacterEllipsis" />
+                          </StackPanel>
+                          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6"
+                                      VerticalAlignment="Center">
+                            <Border Classes="badge" IsVisible="{Binding HasMods}">
+                              <TextBlock Text="{Binding ModBadge}" Classes="badge" />
+                            </Border>
+                            <Border Classes="badge">
+                              <TextBlock Text="{Binding Loader}" Classes="badge" />
+                            </Border>
+                          </StackPanel>
+                        </Grid>
+                      </DataTemplate>
+                    </ListBox.ItemTemplate>
+                  </ListBox>
+                  <Border Name="VersionsEmptyState" Classes="empty" IsVisible="False" VerticalAlignment="Top">
+                    <StackPanel Spacing="9" HorizontalAlignment="Center">
+                      <Border Width="46" Height="46" CornerRadius="12" Background="#232A31"
+                              BorderBrush="#333B45" BorderThickness="1" HorizontalAlignment="Center">
+                        <TextBlock Text="＋" FontSize="20" Foreground="#5C6672"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                      </Border>
+                      <TextBlock Name="VersionsEmptyTitle" FontSize="13" FontWeight="SemiBold"
+                                 Foreground="{StaticResource TextBrush}" Text="还没有安装任何版本"
+                                 HorizontalAlignment="Center" />
+                      <TextBlock Name="VersionsEmptyHint" Classes="muted" TextWrapping="Wrap" MaxWidth="320"
+                                 TextAlignment="Center"
+                                 Text="点上面的「＋ 安装新版本」，选一个 Minecraft 版本开始下载。" />
+                    </StackPanel>
+                  </Border>
+                </Grid>
+
+                <Grid Grid.Row="4" ColumnDefinitions="Auto,Auto,Auto,*,Auto" Margin="0,11,0,0">
+                  <Button Classes="ghost" Content="打开目录" Padding="11,6" Click="OnOpenVersionDirClick" />
+                  <Button Grid.Column="1" Classes="ghost" Content="mods" Padding="11,6" Margin="8,0,0,0"
+                          Click="OnOpenModsClick" />
+                  <Button Grid.Column="2" Classes="ghost" Content="复制启动命令" Padding="11,6" Margin="8,0,0,0"
+                          Click="OnCopyCommandClick" />
+                  <Button Grid.Column="3" Classes="ghost" Content="存档目录" Padding="11,6" Margin="8,0,0,0"
+                          HorizontalAlignment="Left" Click="OnOpenSavesDir" />
+                  <Button Grid.Column="4" Classes="subdanger" Content="删除" Padding="11,6"
+                          Click="OnDeleteVersionClick" />
+                </Grid>
+              </Grid>
+            </Border>
+
+            <!-- 详情 -->
+            <Border Grid.Column="1" Classes="card" Padding="15" Margin="12,0,0,0">
+              <Grid RowDefinitions="Auto,Auto,Auto,*,Auto">
+                <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+                  <TextBlock Classes="section" Text="版本详情" VerticalAlignment="Center" />
+                  <Button Grid.Column="1" Classes="ghost" Content="检查完整性" Padding="11,5"
+                          Click="OnVerifyClick" />
+                </Grid>
+
+                <Border Grid.Row="1" Classes="inset" Margin="0,11,0,0">
+                  <Grid ColumnDefinitions="76,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8">
+                    <TextBlock Grid.Row="0" Grid.Column="0" Classes="label" Text="版本 id" />
+                    <TextBlock Grid.Row="0" Grid.Column="1" Name="DetailId" FontSize="12.5"
+                               TextTrimming="CharacterEllipsis" Text="未选择" />
+                    <TextBlock Grid.Row="1" Grid.Column="0" Classes="label" Text="类型" />
+                    <TextBlock Grid.Row="1" Grid.Column="1" Name="DetailLoader" FontSize="12.5" Text="—" />
+                    <TextBlock Grid.Row="2" Grid.Column="0" Classes="label" Text="基础版本" />
+                    <TextBlock Grid.Row="2" Grid.Column="1" Name="DetailBase" FontSize="12.5" Text="—" />
+                    <TextBlock Grid.Row="3" Grid.Column="0" Classes="label" Text="建议 Java" />
+                    <TextBlock Grid.Row="3" Grid.Column="1" Name="DetailJava" FontSize="12.5" Text="—" />
+                    <TextBlock Grid.Row="4" Grid.Column="0" Classes="label" Text="mod 数量" />
+                    <TextBlock Grid.Row="4" Grid.Column="1" Name="DetailMods" FontSize="12.5" Text="—" />
+                    <TextBlock Grid.Row="5" Grid.Column="0" Classes="label" Text="版本目录" />
+                    <TextBlock Grid.Row="5" Grid.Column="1" Name="DetailSize" FontSize="12.5" Text="—" />
+                  </Grid>
+                </Border>
+
+                <Border Grid.Row="2" Classes="inset" Margin="0,12,0,0">
+                  <StackPanel Spacing="6">
+                    <TextBlock Classes="label" Text="文件状态" />
+                    <TextBlock Name="DetailHealth" FontSize="12" TextWrapping="Wrap"
+                               Text="选中一个版本后可以检查它的文件是否完整。" />
+                    <TextBlock Name="DetailPath" Classes="sub" TextWrapping="Wrap" />
+                  </StackPanel>
+                </Border>
+
+                <Border Grid.Row="3" Classes="inset" Margin="0,12,0,0" VerticalAlignment="Stretch">
+                  <StackPanel Spacing="7" VerticalAlignment="Top">
+                    <TextBlock Classes="label" Text="常见问题速查" />
+                    <TextBlock Text="· 卡在「正在加载」很久：先检查完整性，缺库就补齐，不必重下"
+                               FontSize="11.5" Foreground="#B9C1CB" TextWrapping="Wrap" />
+                    <TextBlock Text="· 报 Module … not found：当前 Java 是精简版，换一个完整 JDK"
+                               FontSize="11.5" Foreground="#B9C1CB" TextWrapping="Wrap" />
+                    <TextBlock Text="· mod 不生效：确认放进了本版本的 mods，且版本与加载器匹配"
+                               FontSize="11.5" Foreground="#B9C1CB" TextWrapping="Wrap" />
+                  </StackPanel>
+                </Border>
+
+                <Grid Grid.Row="4" ColumnDefinitions="Auto,*,Auto" Margin="0,11,0,0">
+                  <Button Classes="ghost" Content="打开 mods" Padding="12,6" Click="OnDetailOpenMods" />
+                  <Button Grid.Column="2" Classes="primary" Content="补齐缺失文件" Padding="15,7"
+                          Click="OnRepairClick" />
+                </Grid>
+              </Grid>
+            </Border>
+          </Grid>
+        </Grid>
+      </TabItem>
+
+      <!-- ==================================================== 页3 Java -->
+      <TabItem Header="Java">
+        <Grid ColumnDefinitions="1.55*,*" Margin="0,8,0,0">
+
+          <Grid Grid.Column="0" RowDefinitions="Auto,*">
+
+            <Border Grid.Row="0" Classes="card" Padding="15">
+              <StackPanel Spacing="11">
+                <Grid ColumnDefinitions="*,Auto,Auto,Auto">
+                  <TextBlock Classes="section" Text="当前使用的 Java" VerticalAlignment="Center" />
+                  <Button Grid.Column="1" Name="DeepScanButton" Classes="ghost" Content="全盘扫描"
+                          Padding="11,5" Click="OnDeepScanClick" />
+                  <Button Grid.Column="2" Classes="ghost" Content="快速检测" Padding="11,5" Margin="6,0,0,0"
+                          Click="OnDetectJavaClick" />
+                  <Button Grid.Column="3" Classes="ghost" Content="浏览…" Padding="11,5" Margin="6,0,0,0"
+                          Click="OnBrowseJavaClick" />
+                </Grid>
+
+                <ComboBox Name="JavaCombo" HorizontalAlignment="Stretch" MinHeight="36"
+                          SelectionChanged="OnJavaComboChanged" PlaceholderText="还没有可用的 Java">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate>
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Border Classes="badge" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding MajorLabel}" Classes="badge" />
+                        </Border>
+                        <TextBlock Text="{Binding Path}" FontSize="12" TextTrimming="CharacterEllipsis" />
+                        <Border Background="#3B2E1E" CornerRadius="4" Padding="6,1" VerticalAlignment="Center"
+                                IsVisible="{Binding Incomplete}">
+                          <TextBlock Text="精简运行时" FontSize="10.5"
+                                     Foreground="{StaticResource WarnBrush}" />
+                        </Border>
+                      </StackPanel>
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+
+                <TextBlock Name="JavaStatusLabel" Classes="muted" TextWrapping="Wrap"
+                           Text="正在检测…" />
+              </StackPanel>
+            </Border>
+
+            <Border Grid.Row="1" Classes="card" Padding="15" Margin="0,12,0,0">
+              <Grid RowDefinitions="Auto,*,Auto">
+                <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+                  <TextBlock Classes="section" Text="检测到的 Java" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" Name="JavaListCount" Classes="muted" VerticalAlignment="Center"
+                             Text="0 个" />
+                </Grid>
+                <ListBox Grid.Row="1" Name="JavaListBox" Margin="0,10,0,0"
+                         DoubleTapped="OnJavaListDoubleTapped">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate>
+                      <Grid ColumnDefinitions="Auto,*,Auto">
+                        <Border Grid.Column="0" Classes="badge" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding MajorLabel}" Classes="badge" />
+                        </Border>
+                        <TextBlock Grid.Column="1" Text="{Binding Path}" FontSize="12.5" Margin="10,0,0,0"
+                                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8"
+                                    VerticalAlignment="Center">
+                          <Border Background="#3B2E1E" CornerRadius="4" Padding="6,1"
+                                  IsVisible="{Binding Incomplete}">
+                            <TextBlock Text="⚠ 精简运行时（Forge 需要完整 JDK）" FontSize="10.5"
+                                       Foreground="{StaticResource WarnBrush}" />
+                          </Border>
+                          <TextBlock Text="{Binding SourceLabel}" Classes="sub" />
+                        </StackPanel>
+                      </Grid>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+                <TextBlock Grid.Row="2" Name="JavaHintLabel" Classes="muted" Margin="0,9,0,0"
+                           TextWrapping="Wrap" Text="双击列表里的任意一项，即可切换为当前 Java。" />
+              </Grid>
+            </Border>
+          </Grid>
+
+          <Grid Grid.Column="1" RowDefinitions="Auto,Auto,*" Margin="12,0,0,0">
+
+            <Border Grid.Row="0" Classes="card" Padding="15">
+              <StackPanel Spacing="9">
+                <TextBlock Classes="section" Text="版本对照" />
+                <Border Classes="inset" Padding="13,11">
+                  <Grid ColumnDefinitions="*,76" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="8">
+                    <TextBlock Grid.Row="0" Classes="label" Text="1.16.5 及以下" />
+                    <TextBlock Grid.Row="0" Grid.Column="1" Classes="value" Text="Java 8" />
+                    <TextBlock Grid.Row="1" Classes="label" Text="1.17" />
+                    <TextBlock Grid.Row="1" Grid.Column="1" Classes="value" Text="Java 16" />
+                    <TextBlock Grid.Row="2" Classes="label" Text="1.18 – 1.20.4" />
+                    <TextBlock Grid.Row="2" Grid.Column="1" Classes="value" Text="Java 17" />
+                    <TextBlock Grid.Row="3" Classes="label" Text="1.20.5 及以上" />
+                    <TextBlock Grid.Row="3" Grid.Column="1" Classes="value" Text="Java 21" />
+                  </Grid>
+                </Border>
+                <Button Classes="ghost" Content="打开 Adoptium 下载页" HorizontalAlignment="Stretch"
+                        Padding="12,7" Click="OnOpenJdkPage" />
+              </StackPanel>
+            </Border>
+
+            <Border Grid.Row="1" Classes="card" Padding="15" Margin="0,12,0,0">
+              <StackPanel Spacing="8">
+                <TextBlock Classes="section" Text="怎么选" />
+                <TextBlock Classes="sub" TextWrapping="Wrap"
+                           Text="· 优先用官方启动器 runtime 目录下的 Java，最稳；" />
+                <TextBlock Classes="sub" TextWrapping="Wrap"
+                           Text="· 带「⚠ 精简运行时」标记的跑 Forge 会崩，尽量别选；" />
+                <TextBlock Classes="sub" TextWrapping="Wrap"
+                           Text="· 版本对应的 Java 够用就行，不必追最新。" />
+              </StackPanel>
+            </Border>
+
+            <Border Grid.Row="2" Classes="card" Padding="15" Margin="0,12,0,0">
+              <StackPanel Spacing="9" VerticalAlignment="Top">
+                <TextBlock Classes="label" Text="扫描说明" />
+                <TextBlock Classes="sub" TextWrapping="Wrap" LineHeight="17"
+                           Text="「全盘扫描」会遍历所有本机磁盘查找 java.exe / java，跳过系统目录与 node_modules，一般几秒到几十秒，找到的都会进左边的列表。" />
+                <Border Height="1" Background="#272C34" />
+                <TextBlock Classes="label" Text="列表是空的？" />
+                <TextBlock Classes="sub" TextWrapping="Wrap" LineHeight="17"
+                           Text="先确认「设置 → 游戏目录」指向的 .minecraft 是对的，再点「全盘扫描」；实在找不到就点「浏览…」手动选 java.exe。" />
+              </StackPanel>
+            </Border>
+          </Grid>
+        </Grid>
+      </TabItem>
+
+      <!-- ==================================================== 页4 设置 -->
+      <TabItem Header="设置">
+        <Grid RowDefinitions="Auto,*" Margin="0,8,0,0" RowSpacing="12">
+
+          <Grid Grid.Row="0" ColumnDefinitions="*,*,*">
+
+            <!-- 游戏与性能 -->
+            <Border Grid.Column="0" Classes="card" Padding="15">
+              <StackPanel Spacing="11">
+                <TextBlock Classes="section" Text="游戏与性能" />
+
+                <StackPanel Spacing="5">
+                  <TextBlock Classes="label" Text="玩家名（离线）" />
+                  <TextBox Name="UsernameBox" Watermark="Steve" MinHeight="30" />
+                </StackPanel>
+
+                <StackPanel Spacing="5">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Classes="label" Text="最大内存（MB）" />
+                    <Button Grid.Column="1" Classes="link" Content="按当前版本推荐"
+                            Click="OnRecommendMemoryClick" />
+                  </Grid>
+                  <NumericUpDown Name="MemoryBox" Minimum="512" Maximum="32768" Increment="512"
+                                 FormatString="0" MinHeight="30" />
+                </StackPanel>
+
+                <StackPanel Spacing="5">
+                  <TextBlock Classes="label" Text="窗口分辨率" />
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <CheckBox Name="CustomResBox" Content="自定义" VerticalAlignment="Center" />
+                    <TextBox Name="WidthBox" Width="62" MinHeight="30" />
+                    <TextBlock Text="×" VerticalAlignment="Center" Foreground="{StaticResource MutedBrush}" />
+                    <TextBox Name="HeightBox" Width="62" MinHeight="30" />
+                  </StackPanel>
+                </StackPanel>
+
+                <StackPanel Spacing="5">
+                  <TextBlock Classes="label" Text="下载源" />
+                  <ComboBox Name="SourceBox" HorizontalAlignment="Stretch" SelectedIndex="0" MinHeight="30">
+                    <ComboBoxItem Content="自动测速（推荐）" />
+                    <ComboBoxItem Content="BMCLAPI 镜像（国内快）" />
+                    <ComboBoxItem Content="官方源" />
+                  </ComboBox>
+                </StackPanel>
+              </StackPanel>
+            </Border>
+
+            <!-- 路径与高级 -->
+            <Border Grid.Column="1" Classes="card" Padding="15" Margin="12,0,0,0">
+              <StackPanel Spacing="11">
+                <TextBlock Classes="section" Text="路径与高级" />
+
+                <StackPanel Spacing="5">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Classes="label" Text="游戏目录（.minecraft）" />
+                    <Button Grid.Column="1" Classes="link" Content="自动查找"
+                            Click="OnAutoFindDirClick" />
+                  </Grid>
+                  <TextBox Name="GameDirBox" MinHeight="30" />
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Name="GameDirNote" Classes="sub" TextWrapping="Wrap"
+                               VerticalAlignment="Center" />
+                    <Button Grid.Column="1" Classes="ghost" Content="浏览…" Padding="11,5"
+                            Click="OnBrowseGameDirClick" />
+                  </Grid>
+                </StackPanel>
+
+                <StackPanel Spacing="5">
+                  <TextBlock Classes="label" Text="自定义 JVM 参数（可留空）" />
+                  <TextBox Name="JvmBox" MinHeight="30"
+                           Watermark="例如 -XX:+UseG1GC -Dfile.encoding=UTF-8" />
+                  <TextBlock Classes="sub" TextWrapping="Wrap"
+                             Text="会追加进 Java 启动参数，写错可能导致启动失败。" />
+                </StackPanel>
+
+                <StackPanel Spacing="4">
+                  <TextBlock Classes="label" Text="启动器窗口尺寸" />
+                  <TextBlock Name="WindowSizeText" Classes="sub" Text="—" />
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Button Classes="primary" Content="保存设置" Padding="16,8" Click="OnSaveClick" />
+                  <Button Classes="ghost" Content="恢复默认" Padding="13,8" Click="OnResetClick" />
+                </StackPanel>
+              </StackPanel>
+            </Border>
+
+            <!-- 个性化 -->
+            <Border Grid.Column="2" Classes="card" Padding="15" Margin="12,0,0,0">
+              <StackPanel Spacing="10">
+                <TextBlock Classes="section" Text="个性化" />
+
+                <StackPanel Spacing="7">
+                  <TextBlock Classes="label" Text="主题色" />
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button Classes="swatch" Tag="green" Background="#4CC38A" Padding="0"
+                            Click="OnAccentClick" />
+                    <Button Classes="swatch" Tag="blue" Background="#4C9BE8" Padding="0"
+                            Click="OnAccentClick" />
+                    <Button Classes="swatch" Tag="purple" Background="#9B8CFF" Padding="0"
+                            Click="OnAccentClick" />
+                    <Button Classes="swatch" Tag="orange" Background="#E8944C" Padding="0"
+                            Click="OnAccentClick" />
+                    <Button Classes="swatch" Tag="pink" Background="#E86C9C" Padding="0"
+                            Click="OnAccentClick" />
+                    <Button Classes="swatch" Tag="cyan" Background="#46C8D6" Padding="0"
+                            Click="OnAccentClick" />
+                  </StackPanel>
+                </StackPanel>
+
+                <Border Height="1" Background="#272C34" />
+
+                <ToggleSwitch Name="ShadowToggle" Content="卡片阴影" IsChecked="True"
+                              OnContent="" OffContent="" />
+                <ToggleSwitch Name="CrashOpenToggle" Content="崩溃后自动打开日志" IsChecked="True"
+                              OnContent="" OffContent="" />
+                <Button Classes="link" Name="LastCrashButton" Content="查看最近一次崩溃日志 ›"
+                        HorizontalAlignment="Left" Click="OnOpenLastCrash" />
+
+                <Border Height="1" Background="#272C34" />
+
+                <Grid ColumnDefinitions="*,Auto">
+                  <StackPanel Spacing="2" VerticalAlignment="Center">
+                    <TextBlock Classes="label" Text="程序目录" />
+                    <TextBlock Name="AboutPaths" Classes="sub" FontSize="10.5" TextWrapping="Wrap" />
+                  </StackPanel>
+                  <Button Grid.Column="1" Classes="ghost" Content="打开" Padding="12,5"
+                          VerticalAlignment="Center" Click="OnOpenAppDir" />
+                </Grid>
+              </StackPanel>
+            </Border>
+          </Grid>
+
+          <!-- 运行日志 -->
+          <Border Grid.Row="1" Classes="card" Padding="15" Margin="0,12,0,0">
+            <Grid RowDefinitions="Auto,*">
+              <Grid Grid.Row="0" ColumnDefinitions="Auto,Auto,*,Auto,Auto,Auto,Auto">
+                <TextBlock Classes="section" Text="运行日志" VerticalAlignment="Center" />
+                <Border Grid.Column="1" Classes="badge" Background="#2A3039" Margin="9,0,0,0">
+                  <TextBlock Text="实时" Classes="badge" />
+                </Border>
+                <TextBlock Grid.Column="3" Classes="sub" VerticalAlignment="Center"
+                           Text="游戏输出会实时打到这" Margin="0,0,10,0" />
+                <Button Grid.Column="4" Classes="ghost" Content="复制" Padding="9,5" FontSize="11"
+                        Click="OnCopyLogClick" />
+                <Button Grid.Column="5" Classes="ghost" Content="保存" Padding="9,5" FontSize="11"
+                        Margin="6,0,0,0" Click="OnSaveLogClick" />
+                <Button Grid.Column="6" Classes="ghost" Content="清空" Padding="9,5" FontSize="11"
+                        Margin="6,0,0,0" Click="OnClearLogClick" />
+              </Grid>
+
+              <Border Grid.Row="1" Classes="logbox" Margin="0,11,0,0">
+                <ScrollViewer Name="LogScroll" Padding="10" HorizontalScrollBarVisibility="Auto"
+                              VerticalScrollBarVisibility="Auto">
+                  <ItemsControl Name="LogList">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <TextBlock Text="{Binding}"
+                                   FontFamily="Cascadia Mono, Consolas, DejaVu Sans Mono, monospace"
+                                   FontSize="11.5" Foreground="#C8CDD4" TextWrapping="NoWrap" />
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </ScrollViewer>
+              </Border>
+            </Grid>
+          </Border>
+        </Grid>
+      </TabItem>
+    </TabControl>
+
+    <!-- ============================================================ 状态栏 -->
+    <Border Grid.Row="2" Background="#191C21" BorderBrush="#262B33"
+            BorderThickness="0,1,0,0" Padding="16,10">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <Ellipse Grid.Column="0" Name="FooterDot" Width="7" Height="7" Fill="#4CC38A"
+                 VerticalAlignment="Center" Margin="2,0,9,0" />
+        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+          <TextBlock Name="FooterText" FontSize="12.5" Foreground="{StaticResource TextBrush}"
+                     Text="准备就绪" TextTrimming="CharacterEllipsis" />
+          <TextBlock Name="FooterHint" FontSize="11.5" Foreground="{StaticResource MutedBrush}"
+                     Text="" TextTrimming="CharacterEllipsis" />
+        </StackPanel>
+        <Border Grid.Column="2" Classes="badge" Padding="9,4" Background="#1F242B"
+                BorderBrush="#2C333C" BorderThickness="1" VerticalAlignment="Center">
+          <TextBlock Text="MLC 1.0.0  ·  离线模式" FontSize="11" Foreground="#8F97A3" />
+        </Border>
+      </Grid>
+    </Border>
+  </Grid>
+</Window>
